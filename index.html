@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư gửi người tôi yêu</title>
+
+  <style>
+    body {
+      background-color: #f6c1cc;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .evnelope-wrapper {
+      height: 380px;
+      margin-top: 75%;
+    }
+
+    #evnelope {
+      position: relative;
+      width: 280px;
+      height: 180px;
+      margin: 150px auto 0;
+      background-color: #b14a64;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .front {
+      position: absolute;
+      width: 0;
+      height: 0;
+      z-index: 3;
+    }
+
+    .flap {
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-bottom: 82px solid transparent;
+      border-top: 98px solid #b14a64;
+      transform-origin: top;
+    }
+
+    .pocket {
+      border-left: 140px solid #d16b85;
+      border-right: 140px solid #d16b85;
+      border-bottom: 90px solid #c45a74;
+      border-top: 90px solid transparent;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+
+    .letter {
+      position: relative;
+      background-color: #fff;
+      width: 90%;
+      height: 90%;
+      top: 5%;
+      margin: auto;
+      border-radius: 6px;
+      box-shadow: 0 2px 26px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #5a2a38;
+      text-align: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .letter:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 25%,
+        rgba(255, 210, 225, 0.7) 55%,
+        rgba(240, 190, 205, 1) 100%
+      );
+    }
+
+    .open .flap {
+      transform: rotateX(180deg);
+      transition: transform 0.4s ease;
+      z-index: 1;
+    }
+
+    .close .flap {
+      transform: rotateX(0deg);
+      transition: transform 0.4s ease 0.6s;
+      z-index: 5;
+    }
+
+    .open .letter {
+      transform: translateY(-60px);
+      transition: transform 0.4s ease 0.6s;
+    }
+
+    .close .letter {
+      transform: translateY(0);
+      transition: transform 0.4s ease;
+    }
+
+    .popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(120, 40, 65, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .popup-content {
+      width: 100vw;
+      height: 100vh;
+      background: #2a0f17;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .popup-slider {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      transition: transform 0.4s ease;
+    }
+
+    .popup-slide {
+      min-width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup-slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .popup-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 36px;
+      color: #ffd6e1;
+      cursor: pointer;
+      padding: 12px;
+      user-select: none;
+    }
+
+    .popup-prev {
+      left: 10px;
+    }
+
+    .popup-next {
+      right: 10px;
+    }
+
+    #popup-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 28px;
+      color: #ffd6e1;
+      cursor: pointer;
+      z-index: 2;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="evnelope-wrapper">
+    <div id="evnelope" class="close">
+      <div class="front flap"></div>
+      <div class="front pocket"></div>
+      <div class="letter">Click to open the letter</div>
+    </div>
+  </div>
+
+  <div id="letter-popup" class="popup hidden">
+    <div class="popup-content">
+      <span id="popup-close">×</span>
+
+      <div class="popup-slider" id="popup-slider">
+        <div class="popup-slide">
+          <img src="1.png">
+        </div>
+        <div class="popup-slide">
+          <img src="2.png">
+        </div>
+      </div>
+
+      <div class="popup-nav popup-prev" id="prev">‹</div>
+      <div class="popup-nav popup-next" id="next">›</div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const envelope = document.getElementById("evnelope")
+      const letter = document.querySelector(".letter")
+      const popup = document.getElementById("letter-popup")
+      const popupClose = document.getElementById("popup-close")
+
+      const slider = document.getElementById("popup-slider")
+      const prev = document.getElementById("prev")
+      const next = document.getElementById("next")
+
+      let index = 0
+      const total = slider.children.length
+
+      function updateSlide() {
+        slider.style.transform = `translateX(-${index * 100}%)`
+      }
+
+      envelope.addEventListener("click", function () {
+        envelope.classList.add("open")
+        envelope.classList.remove("close")
+      })
+
+      letter.addEventListener("click", function (e) {
+        e.stopPropagation()
+        popup.classList.remove("hidden")
+        index = 0
+        updateSlide()
+      })
+
+      popupClose.addEventListener("click", function () {
+        popup.classList.add("hidden")
+      })
+
+      popup.addEventListener("click", function (e) {
+        if (e.target === popup) {
+          popup.classList.add("hidden")
+        }
+      })
+
+      next.addEventListener("click", function (e) {
+        e.stopPropagation()
+        index = (index + 1) % total
+        updateSlide()
+      })
+
+      prev.addEventListener("click", function (e) {
+        e.stopPropagation()
+        index = (index - 1 + total) % total
+        updateSlide()
+      })
+    })
+  </script>
+
+</body>
+</html>
